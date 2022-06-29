@@ -201,6 +201,20 @@ JSX) and low level (you build routing manually) at the same time.
 Apps need a clean way to bootstrap their dependencies. Angular doesn't
 do this, and near as I can tell, React doesn't either.
 
+@garsuga: For making dependencies available to children, Angular (not AngularJS) does this through
+their extensive dependency injection and module system. Similar to AngularJS's dependency
+injection child elements can request access to things provided higher in the hierarchy
+of views. In Angular's case, there is also a concept of modules above this. As far as I can
+tell React uses 'Context' or similar patterns here. A component (which provides logic but no view)
+wraps the view tree and provides some value that is accessible by hook in all children of that
+component. Take a look at (https://reactjs.org/docs/context.html) and 'useContext' for an example
+of context and (https://react-redux.js.org/api/provider) and 'useStore' for the same pattern from
+Redux. This doesn't bootstrap anything if I understand correctly but for React a parent
+is what provides a dependency in the first place. If you think we need more layers I
+can see how React may need help from other libraries in this area but in the case
+of the root.createElement call, it is expected that all of the component functions there would
+be dynamic in a production application.
+
 > If React renders "down graph", then all we need to know is the top
 > level unrelated nodes in the graph in order to force react to
 > re-render. This could be solved with some type of weighted graph
@@ -290,3 +304,43 @@ based on the authentication state or privileges (which can be
 dynamically changed on the server)? We have a problem with baked in
 state. It seems like the data is all dynamic, and if it changes, the
 component should rerender.
+
+@garsuga:
+> We have a problem with baked in
+> state. It seems like the data is all dynamic, and if it changes, the
+> component should rerender.
+
+In this case that whole procedure runs every time the nearest parent component renders.
+For this application, the types and form bindings are re-created every render because
+they are not responsible for any state. The only state in the form is what is stored
+in Redux. Talking about authentication, if authentication was stored in a named
+context and useContext was used somewhere in the parent elements, a re-render would
+happen when expected and no state issues happen in this case.
+
+> My first question is how do you subclass enumType? Let's
+> say you wanted to make a boolType that had True and False.
+
+enumType is a dynamic subclass of type. There is no 'class' here.
+This is a perfect example of where Typescript would provide an
+advantage, although it's uncommon. The Type 'type' is just an
+agreement on what functions are defined but no state is maintained
+in this classes so I do not have a parent definition. Typescript
+would make it easy to codify these expected functions as a type
+that all of these subclasses follow. A 'boolType' would be similar to
+'String' or 'OptionalString' in the map above 'enumType'.
+
+> How does
+> [validate](https://github.com/radiasoft/reactapp/blob/6536aad37c3901ae756d95ca24d16e228b60f324/src/myapp/types.js#L120)
+> return meaningful errors?
+
+It doesn't now but it could follow the example of Angular's Validator
+or anything similar.
+
+> Is there a short form
+> [for this](https://github.com/radiasoft/reactapp/blob/6536aad37c3901ae756d95ca24d16e228b60f324/src/myapp/types.js#L130)
+
+I am not familiar with any but I can't imagine the loss of expressibility
+between the key, value, and display name would be worth it. Not
+needing to follow standard format with having a 'name' and 'value'
+attribute or something similar seems like an advantage for structuring
+code and not needing to duplicate fields / convert objects.
