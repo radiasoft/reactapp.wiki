@@ -184,7 +184,7 @@ whole app looks (consider user preferences).
 React boots at
 [the top level](https://github.com/radiasoft/reactapp/commit/6536aad37c3901ae756d95ca24d16e228b60f324#diff-bfe9874d239014961b1ae4e89875a6155667db834a410aaaa2ebe3cf89820556R11):
 
-``js
+```js
 root.render(
     <BrowserRouter>
       <MyAppAppRoot />
